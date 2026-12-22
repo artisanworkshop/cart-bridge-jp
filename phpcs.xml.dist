@@ -7,6 +7,8 @@
 	<file>plugins/cart-bridge-jp</file>
 	<file>bin</file>
 	<file>.claude/skills</file>
+	<!-- 社内・管理先のサイトに置く mu-plugin（配布物ではない）。 -->
+	<file>tools</file>
 	<!-- wordpress.org 用スクリーンショットの mu-plugin（共有スキル wporg-screenshots のフック）。lib.php・setup.php・teardown.php は echo・exit を使う撮影用の補助なので対象にしない。 -->
 	<file>.claude/wporg-screenshots/mu-plugin.php</file>
 	<!-- Pro のマニュアル用スクリーンショットのモックと mu-plugin（同じく wporg-screenshots のフック）。shared/lib.php・setup.php・teardown.php は echo・exit を使う撮影用の補助なので対象にしない。 -->
