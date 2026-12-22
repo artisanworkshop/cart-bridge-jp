@@ -28,6 +28,13 @@ final class HtmlTextTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * `wp_kses()` が WP 7.2 からの HTML API の解析を使うか（7.1 まではこのフィルターが無く、従来の解析だけ）。
+	 */
+	private static function kses_uses_html_api(): bool {
+		return ! apply_filters( 'wp_kses_force_legacy_parser', true );
+	}
+
+	/**
 	 * @dataProvider plain_names
 	 */
 	public function test_round_trip_restores_the_plain_text( string $plain ): void {
@@ -42,8 +49,12 @@ final class HtmlTextTest extends WP_UnitTestCase {
 	 */
 	public function test_encoded_text_is_stable_under_kses( string $plain ): void {
 		$encoded = HtmlText::from_plain( $plain );
+		// HTML API の解析は数値実体参照の先頭の 0 を除く（`&#092;` → `&#92;`。表す文字は同じ）。
+		$expected = self::kses_uses_html_api() ? str_replace( '&#092;', '&#92;', $encoded ) : $encoded;
+		$actual   = wp_kses( $encoded, 'title_save_pre' );
 
-		$this->assertSame( $encoded, wp_kses( $encoded, 'title_save_pre' ) );
+		$this->assertSame( $expected, $actual );
+		$this->assertSame( $plain, HtmlText::to_plain( $actual ) );
 	}
 
 	public function test_kses_would_change_the_raw_text(): void {
@@ -65,7 +76,8 @@ final class HtmlTextTest extends WP_UnitTestCase {
 		$encoded = HtmlText::from_plain( "A\x0BB\x1BC\x00D\tE\nF\rG" );
 
 		$this->assertSame( "ABCD\tE\nF\rG", $encoded );
-		$this->assertSame( $encoded, wp_kses( $encoded, 'title_save_pre' ) );
+		// HTML API の解析は、ブラウザと同じく復帰を改行にそろえる。
+		$this->assertSame( self::kses_uses_html_api() ? "ABCD\tE\nF\nG" : $encoded, wp_kses( $encoded, 'title_save_pre' ) );
 	}
 
 	/**
@@ -93,7 +105,11 @@ final class HtmlTextTest extends WP_UnitTestCase {
 	public function test_script_and_style_elements_are_removed_with_their_contents(): void {
 		$html = '<p>説明</p><script>console.log("zzr")</script><style>.zzr{color:red}</style><p style="color:blue">装飾つき</p>';
 
-		$this->assertSame( 'aconsole.log("zzr").zzr{color:red}b', wp_kses_post( 'a<script>console.log("zzr")</script><style>.zzr{color:red}</style>b' ), 'kses だけでは中身が残る（前提）' );
+		$this->assertSame(
+			self::kses_uses_html_api() ? 'ab' : 'aconsole.log("zzr").zzr{color:red}b',
+			wp_kses_post( 'a<script>console.log("zzr")</script><style>.zzr{color:red}</style>b' ),
+			'従来の解析の kses だけでは中身が残る（前提。HTML API の解析は中身ごと除く）'
+		);
 		$this->assertSame( '<p>説明</p><p style="color:blue">装飾つき</p>', HtmlText::sanitize_post_html( $html ) );
 	}
 
@@ -149,7 +165,6 @@ final class HtmlTextTest extends WP_UnitTestCase {
 			'style text in an image alt'         => [ '<img alt="<style>" src="https://example.com/x.png">visible text<p>more</p>', 'visible text<p>more</p>' ],
 			'script text in CDATA'               => [ 'a<![CDATA[<script>]]>visible<p>x</p>', 'visible<p>x</p>' ],
 			'unclosed style in a comment'        => [ '<!-- <style> --> Visible description here. <b>bold</b>', ' Visible description here. <b>bold</b>' ],
-			'unclosed element'                   => [ 'a<p>b</p><script>x();<p>c</p>', '<p>c</p>' ],
 			'attribute script before a real one' => [ '<p title="<script>">keep me</p><p>after</p><script>x()</script>', '<p>after</p>' ],
 		];
 	}
@@ -170,6 +185,17 @@ final class HtmlTextTest extends WP_UnitTestCase {
 		} else {
 			$this->assertSame( wp_kses_post( $html ), $sanitized, 'kses だけの結果と同じ（何も除かない）' );
 		}
+	}
+
+	/**
+	 * 閉じタグの無い `<script>` はここでは除かず kses に任せる。従来の解析はタグだけを外して後ろを残し、HTML API の解析は、ブラウザと同じく
+	 * 末尾までをスクリプトと見なして除く。
+	 */
+	public function test_an_unclosed_element_is_left_to_kses(): void {
+		$html = 'a<p>b</p><script>x();<p>c</p>';
+
+		$this->assertSame( self::kses_uses_html_api() ? 'a<p>b</p>' : 'a<p>b</p>x();<p>c</p>', HtmlText::sanitize_post_html( $html ) );
+		$this->assertSame( wp_kses_post( $html ), HtmlText::sanitize_post_html( $html ) );
 	}
 
 	/**
@@ -212,12 +238,14 @@ final class HtmlTextTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * `<!-->`・`<!--->` の後ろの文字を残さず、コメントとして読み飛ばさない（kses は空のコメントを消す）。
+	 * `<!-->`・`<!--->` の後ろの文字を残さず、コメントとして読み飛ばさない（空のコメントは、従来の解析の kses は消し、HTML API の解析は残す。どちらも表示されない）。
 	 */
 	public function test_abruptly_closed_comments_keep_the_following_text(): void {
-		$this->assertSame( 'tail', HtmlText::sanitize_post_html( '<!-->tail' ) );
-		$this->assertSame( 'tail', HtmlText::sanitize_post_html( '<!--->tail' ) );
-		$this->assertSame( '<p>a</p>tail--&gt;', HtmlText::sanitize_post_html( '<!--><p>a</p>tail-->' ), '後ろの `-->` までを隠さない' );
+		$comment = self::kses_uses_html_api() ? '<!---->' : '';
+
+		$this->assertSame( $comment . 'tail', HtmlText::sanitize_post_html( '<!-->tail' ) );
+		$this->assertSame( $comment . 'tail', HtmlText::sanitize_post_html( '<!--->tail' ) );
+		$this->assertSame( $comment . '<p>a</p>tail--&gt;', HtmlText::sanitize_post_html( '<!--><p>a</p>tail-->' ), '後ろの `-->` までを隠さない' );
 	}
 
 	/**

@@ -1104,7 +1104,10 @@ final class ProductWriterTest extends WooTestCase {
 			$this->assertSame( $titles[ $runner ], wc_get_product( $result->local_id )->get_name() );
 		}
 
-		$this->assertSame( $titles['admin'], $titles['cron'] );
+		// WP 7.2 からの kses（HTML API で解析する）は `&#092;` を `&#92;` と書く（表す文字は同じ）。それ以外は完全に同じ値になる。
+		$uses_html_api = ! apply_filters( 'wp_kses_force_legacy_parser', true );
+		$this->assertSame( $uses_html_api ? str_replace( '&#092;', '&#92;', $titles['admin'] ) : $titles['admin'], $titles['cron'] );
+		$this->assertSame( $name, HtmlText::to_plain( $titles['admin'] ), '表示どおりの文字が元の名前' );
 		$this->assertSame( $name, HtmlText::to_plain( $titles['cron'] ), '表示どおりの文字が元の名前' );
 	}
 
