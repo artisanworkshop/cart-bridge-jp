@@ -165,9 +165,10 @@ cmd_check() {
 		exit 1
 	fi
 
+	# 比較は WordPress の POT の読み込みだけを使うので、プラグインを読み込まない（WooCommerce などを読み込むと CLI の memory_limit〔128M〕を超える）。
 	# 作り直した POT はリポジトリに書かず、コンテナの /tmp に置いて比べ終わったら消す（作業ツリーに一時ファイルを残さない）。
 	local fresh="/tmp/${DOMAIN}-check.pot"
-	make_pot "$fresh" "rc=0; wp eval-file '${CHECK_PHP}' '${fresh}' '${POT}' || rc=\$?; rm -f '${fresh}'; exit \$rc"
+	make_pot "$fresh" "rc=0; wp --skip-plugins --skip-themes eval-file '${CHECK_PHP}' '${fresh}' '${POT}' || rc=\$?; rm -f '${fresh}'; exit \$rc"
 }
 
 [ $# -ge 1 ] || usage

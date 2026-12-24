@@ -366,8 +366,14 @@ final class PasswordEmailPage {
 		}
 
 		if ( [] !== $summary['failed_ids'] ) {
-			/* translators: %s: the number of customers. */
-			self::render_row( __( 'Could not be sent last time', 'cart-bridge-jp-pro' ), sprintf( __( '%s (included again)', 'cart-bridge-jp-pro' ), number_format_i18n( count( $summary['failed_ids'] ) ) ) );
+			self::render_row(
+				__( 'Could not be sent last time', 'cart-bridge-jp-pro' ),
+				sprintf(
+					/* translators: %s: the number of customers. */
+					__( '%s (included again)', 'cart-bridge-jp-pro' ),
+					number_format_i18n( count( $summary['failed_ids'] ) )
+				)
+			);
 		}
 
 		$excluded = [
