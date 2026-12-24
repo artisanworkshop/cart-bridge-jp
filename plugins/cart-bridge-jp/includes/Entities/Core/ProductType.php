@@ -96,8 +96,12 @@ final class ProductType extends EntityType {
 			'exists'   => true,
 			'edit_url' => get_edit_post_link( $local_id, 'raw' ),
 			'summary'  => '' !== $sku
-				/* translators: 1: product name, 2: SKU */
-				? sprintf( __( '%1$s (SKU: %2$s)', 'cart-bridge-jp' ), $name, $sku )
+				? sprintf(
+					/* translators: 1: product name, 2: SKU */
+					__( '%1$s (SKU: %2$s)', 'cart-bridge-jp' ),
+					$name,
+					$sku
+				)
 				: $name,
 			'details'  => [
 				'name' => $name,

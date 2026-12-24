@@ -291,7 +291,9 @@ final class LicenseClientUpdateTest extends WP_UnitTestCase {
 		$data = $this->client->information( self::KEY, self::INSTANCE )->data;
 
 		$this->assertSame( 'Cart Bridge JP Pro', $data['name'], 'wp_strip_all_tags() は script の中身ごと除く' );
-		$this->assertSame( '<a href="https://example.com/">Artisan</a>alert(1)', $data['author'] );
+		// `wp_kses()` は WP 7.1 まで script のタグだけを除いて中身の文字を残し、7.2（HTML API で解析する）からは中身ごと除く。
+		$script_text = apply_filters( 'wp_kses_force_legacy_parser', true ) ? 'alert(1)' : '';
+		$this->assertSame( '<a href="https://example.com/">Artisan</a>' . $script_text, $data['author'] );
 	}
 
 	public function test_information_drops_unusable_fields(): void {

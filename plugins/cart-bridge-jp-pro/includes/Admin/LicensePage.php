@@ -216,8 +216,11 @@ final class LicensePage {
 				__( 'License key', 'cart-bridge-jp-pro' ),
 				$unreadable
 					? __( 'The saved license key cannot be read, for example because the security keys of this site have changed.', 'cart-bridge-jp-pro' )
-					/* translators: %s: the last four characters of the license key. */
-					: sprintf( __( 'Ending in %s', 'cart-bridge-jp-pro' ), $store->key_suffix() )
+					: sprintf(
+						/* translators: %s: the last four characters of the license key. */
+						__( 'Ending in %s', 'cart-bridge-jp-pro' ),
+						$store->key_suffix()
+					)
 			);
 		}
 
@@ -425,12 +428,18 @@ final class LicensePage {
 			LicenseResult::INVALID_RESPONSE => __( 'The response from the license server could not be understood.', 'cart-bridge-jp-pro' ),
 			LicenseResult::HTTP_ERROR       => '' === $result->message
 				? __( 'Could not connect to the license server.', 'cart-bridge-jp-pro' )
-				/* translators: %s: the error message from the connection. */
-				: sprintf( __( 'Could not connect to the license server: %s', 'cart-bridge-jp-pro' ), $result->message ),
+				: sprintf(
+					/* translators: %s: the error message from the connection. */
+					__( 'Could not connect to the license server: %s', 'cart-bridge-jp-pro' ),
+					$result->message
+				),
 			default                         => '' === $result->message
 				? __( 'The license server returned an error.', 'cart-bridge-jp-pro' )
-				/* translators: %s: the error message from the license server. */
-				: sprintf( __( 'The license server returned an error: %s', 'cart-bridge-jp-pro' ), $result->message ),
+				: sprintf(
+					/* translators: %s: the error message from the license server. */
+					__( 'The license server returned an error: %s', 'cart-bridge-jp-pro' ),
+					$result->message
+				),
 		};
 
 		$message = self::join_sentences( $lead, $reason );
