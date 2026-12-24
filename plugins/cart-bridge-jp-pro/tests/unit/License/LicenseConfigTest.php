@@ -109,6 +109,18 @@ final class LicenseConfigTest extends WP_UnitTestCase {
 		);
 	}
 
+	/**
+	 * 接続先・製品 ID・`Update URI` を実際の販売サイトの値に固定する（issue #158: 形だけの検査は、1.0.0 の別のサイトの URL と製品 ID を通した）。
+	 * zip の検査の定数ではなく値をここにも書き、片方だけの変更で落ちるようにする。
+	 */
+	public function test_the_defaults_point_at_the_sales_site(): void {
+		$config = self::main_file_defaults();
+
+		$this->assertSame( 'https://wc4jp-pro.work/', $config->api_url() );
+		$this->assertSame( 10551, $config->product_id() );
+		$this->assertSame( 'https://wc4jp-pro.work/', self::main_file_update_uri() );
+	}
+
 	public function test_reads_the_defaults_of_the_main_file(): void {
 		$source = self::main_file_source();
 

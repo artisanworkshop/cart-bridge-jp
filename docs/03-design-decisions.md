@@ -784,7 +784,7 @@ wordpress.org で配るプラグインの訳は translate.wordpress.org の言�
   ~~Pro 版には触れない（§10.3 R3-0h の「購入 URL が無い間は Pro に触れない」と同じ。無料版の上限は事実として書く）。~~ BASE・MakeShop の対応予定も載せない（2026-10-09 ユーザー決定）。
   **D27（2026-10-09、§10.0）で無料版の上限を無くし、顧客・受注・クーポンを Pro アドオンへ移すので、R3-6 で readme を書き直す**（「Free version limits」の節・無料版と顧客・受注・クーポンの FAQ・スクリーンショット、`ReadmeTest` の上限の照合。Pro への言及はリンク程度〔ガイドライン 9・11〕）。
   → **R3-6a で上限の節を外し、R3-6d（2026-10-11）で無料版の範囲に書き直した**。Pro には、Description の 1 文・FAQ「Can it migrate customers, orders, and coupons?」・changelog・Upgrade Notice で名前だけ触れる
-  （販売サイトの URL は Pro の公開準備で FAQ に足す。`ReadmeTest` が 1.0.0 以上で URL の無い FAQ を止める。2026-10-11 ユーザー決定。§10.0「決め残し」5。→ R3-4b〔2026-10-14〕で `https://wc.artws.info/` を入れた）。管理画面には Pro の案内を出さない。
+  （販売サイトの URL は Pro の公開準備で FAQ に足す。`ReadmeTest` が 1.0.0 以上で URL の無い FAQ を止める。2026-10-11 ユーザー決定。§10.0「決め残し」5。→ R3-4b〔2026-10-14〕で `https://wc.artws.info/` を入れた → 誤りで、正しくは `https://wc4jp-pro.work/`（2026-12-24 ユーザー訂正。issue #158））。管理画面には Pro の案内を出さない。
   `== Upgrade Notice ==`（wordpress.org の更新画面に出る。各版 300 字まで・マークアップなし。`ReadmeTest`）に、0.1.0 から更新するサイト向けの要点を書く（§10.0「決め残し」7）。
   FAQ の「エクスポートが止まる警告」は、止める警告（48 種）のうち dry-run の CSV に出て出会いやすいものだけを（送信時にだけ出る `product_price_not_convertible` などは dry-run が `push_*()` を呼ばないので CSV に出ず、載せない）、`WarningCatalog::describe( code, EXPORT )` の原因・対処をそのまま載せる（`ReadmeTest` が箇条書きの全行がカタログと文字どおり一致することと、載せたコードが `blocking` であることを確かめる。カタログの文言を変えたら同じ PR で readme も直す）。~~無料版の上限の数字は `LimitPolicy` の既定値と照合する。~~（R3-6a で上限ごと削除し、上限の記述が無いことを照合する形にした）
   Requirements の「店舗オーナーのアカウントで認可する（副管理者のアカウントは認可できない）」は、2026-09-08 に副管理者で認可を試みて Color Me Shop に拒否された事実による（docs の要検証には未記載だった）。
@@ -962,7 +962,7 @@ D15（無料版のサンプル上限）は廃止し、§10.2 の仕組み（`Lim
 5. Pro への案内（リンクの置き場所と文言。`cbjp/limits/pro_url` を残すか）。
    → **一部決定（2026-10-09）**: `cbjp/limits/pro_url` は上限の案内（`LimitsUpsellNotice`）と一緒に R3-6a で削除した。置き場所と文言は R3-6d で決める。
    → **決定（2026-10-11、R3-6d の計画）**: readme だけで案内する（Description の 1 文と FAQ 1 件。「このプラグインは顧客・受注・クーポンを移さない。別のアドオン Cart Bridge JP Pro が移す」）。
-   販売サイトの URL は Pro の公開準備で FAQ に足す（`ReadmeTest` が版 1.0.0 以上で URL の無い FAQ を止める）。→ R3-4b（2026-10-14）で `https://wc.artws.info/` を入れた。管理画面には出さない（ガイドライン 11 の通知・押せない UI を作らない）。下の「R3-6d の実装」。
+   販売サイトの URL は Pro の公開準備で FAQ に足す（`ReadmeTest` が版 1.0.0 以上で URL の無い FAQ を止める）。→ R3-4b（2026-10-14）で `https://wc.artws.info/` を入れた（→ 誤りで、正しくは `https://wc4jp-pro.work/`（2026-12-24 ユーザー訂正。issue #158））。管理画面には出さない（ガイドライン 11 の通知・押せない UI を作らない）。下の「R3-6d の実装」。
 6. ~~Pro の公開時期: 無料版 v1.0 だけでは顧客・受注を移せないため、v1.0 と同時に Pro を出すか。~~
    → **決定（2026-10-09）: v1.0 と同時に出す**。公開に必須とする Pro の範囲（試用・ライセンス〔WooCommerce API Manager〕・販売サイト・パスワード設定メール〔D28〕・301 リダイレクト CSV）は R3-6 の計画で決める。
    → **決定（2026-10-09、R3-6 の計画）**: 公開に必須とするのは、顧客・受注・クーポンの移行・試用（各 100 件）・ライセンスと更新配信（と販売サイト）。
@@ -3002,7 +3002,7 @@ R3-7 より前はルートをプラグインとしてマウントしていたた
 
 **形**（Pro だけ。無料版は変えない。`CartBridgeJP\Pro\License\`・`Pro\Admin\LicensePage`）:
 - `LicenseConfig`: 接続先の URL と製品 ID は定数 `CBJP_PRO_LICENSE_API_URL`・`CBJP_PRO_LICENSE_PRODUCT_ID`（メインファイルで `if ( ! defined() )`。既定は `''`・`0` で「未設定」。wp-config.php で上書きできる）。
-  URL は `wp_parse_url()` で scheme（http/https）と host を確かめ、資格情報を含む URL は受けない。製品 ID は正の整数だけ（数字の列は `PHP_INT_MAX` を超えないものだけ。PR #123 G1-2）。**販売サイトが決まるまで空のまま**（→ 2026-10-23 の Pro 1.0.0 で `https://wc.artws.info/`・41019 を入れた）で、`LicenseConfigTest` が `CBJP_PRO_VERSION` 1.0.0 以上で空のまま・https でないままの公開を止める（実行時の定数ではなく、メインファイルの `define()` の既定値を読む。wp-config.php で定数を定義した環境でも配る zip の値で判定するため。review-loop R1-4）
+  URL は `wp_parse_url()` で scheme（http/https）と host を確かめ、資格情報を含む URL は受けない。製品 ID は正の整数だけ（数字の列は `PHP_INT_MAX` を超えないものだけ。PR #123 G1-2）。**販売サイトが決まるまで空のまま**（→ 2026-10-23 の Pro 1.0.0 で `https://wc.artws.info/`・41019 を入れた → どちらも誤りで、正しくは `https://wc4jp-pro.work/`・10551（2026-12-24 ユーザー訂正。Pro 1.0.1 で直した。issue #158）。形だけの検査では誤りを通したので、`LicenseConfigTest` と `bin/check-pro-zip.php` が販売サイトの値そのものに固定する）で、`LicenseConfigTest` が `CBJP_PRO_VERSION` 1.0.0 以上で空のまま・https でないままの公開を止める（実行時の定数ではなく、メインファイルの `define()` の既定値を読む。wp-config.php で定数を定義した環境でも配る zip の値で判定するため。review-loop R1-4）
 - `LicenseClient`: `wp_safe_remote_post()`（timeout 15 秒・**転送しない**〔`redirection` 0。転送先へキーを運ばない〕）。パラメータは本文（`wc_am_action`・`api_key`・`product_id`・`instance`・`object`〔scheme を外した `home_url()`〕・有効化だけ `software_version`）。
   応答はフェイルクローズ: HTTP 200・JSON のオブジェクト・`success === true`（実 bool）・操作ごとの印（実 bool）がそろったときだけ成功。状態確認は `status_check` と `data.activated` が食い違えば解釈しない。サーバーの文はタグ・制御文字を除いて 300 文字まで
 - `LicenseStore`（2026-10-11 ユーザー決定: **キーは暗号化・有効化の状態は平文**）: option `cbjp_pro_license_key`（`sodium_crypto_secretbox`。鍵は `wp_salt( 'auth' )` に Pro 固有の文脈を足して導く。無料版の `TokenStore` と同じ方式だが、`TokenStore` は Pro が使ってよい API に無いので Pro に持つ）、
@@ -3063,7 +3063,7 @@ Import/Export タブの注記と、プレビューだけの種類しか選んで
 #### R3-8c の実装（2026-10-12。ブランチ `feat/r3-8c-pro-updates-and-release`）
 
 **ユーザー決定（計画）**: (1) 実測は手元の API Manager **3.8.1**（販売サイトに入れる見込みの版）を dev サイトに一時的に入れて行い、更新 API に加えて R3-8a の流れも流し直す。
-(2) `Update URI` は**販売サイトの URL が決まったときに入れる**（~~今は空~~ → 2026-10-23 に `https://wc.artws.info/` を入れ、製品 ID 41019 と一緒に Pro を 1.0.0 に上げた）。(3) **キーを有効化していないサイトは更新を問い合わせない**（D30 の表「届かない」。キーを入れていないサイトから外へ通信しない）。
+(2) `Update URI` は**販売サイトの URL が決まったときに入れる**（~~今は空~~ → 2026-10-23 に `https://wc.artws.info/` を入れ、製品 ID 41019 と一緒に Pro を 1.0.0 に上げた → どちらも誤りで、正しくは `https://wc4jp-pro.work/`・10551（2026-12-24 ユーザー訂正。Pro 1.0.1 で直した。issue #158））。(3) **キーを有効化していないサイトは更新を問い合わせない**（D30 の表「届かない」。キーを入れていないサイトから外へ通信しない）。
 (4) DB の複製（backlog `r3-8a-license-client/R1-X1`）は**記録だけ**（下の「限界」。無効化の説明に一文足した）。
 
 **実測（3.8.1。応答は Pro の `tests/fixtures/api-manager/update_*`・`information_*`）**:
