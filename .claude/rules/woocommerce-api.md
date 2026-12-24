@@ -53,6 +53,7 @@ paths:
   エクスポート・画面表示は `to_plain()`）。新しく Woo の post_title・post_content・post_excerpt に書く Writer も同じく自分で整形する（説明は `HtmlText::sanitize_post_html()`。`<script>`・`<style>` を中身ごと除いてから kses。issue #101。受注の明細名・クーポンの説明は未対処。backlog）。
   バックスラッシュは kses と無関係に `wp_insert_post()` の `wp_unslash()` が消す（WooCommerce のデータストアは slash せずに渡す。実測 `A\B` → `AB`）。
   制御文字（タブ・改行・復帰を除く）は kses の `wp_kses_no_null()` が WP-Cron でだけ消すので、`from_plain()` が先に消す。
+  WP 7.2 では、kses がかかる WP-Cron の保存で `from_plain()` の `&#092;` が `&#92;` になる（管理画面からの実行は `&#092;` のまま）。表示・エクスポートの値は同じ。保存値を直接比べない（PR #157）。
   WooCommerce が作るバリエーションの `post_excerpt`（属性の要約）は今もランナーで変わる（Writer から制御しにくい。backlog `r3-1b-product-name-entities/R1-L1`）。
   **ターム名は WP が常に実体参照で保存する**（`pre_term_name` の `sanitize_text_field`＋kses＋`_wp_specialchars`。ランナーによらない。`Black & White` → `Black &amp; White`）ので、
   ターム名（グローバル属性の値・カテゴリ名）を外へ送る・画面に出すときは `HtmlText::to_plain()` で戻す。`wp_insert_term()` と同じ重複判定をしたいときは、戻さずに
