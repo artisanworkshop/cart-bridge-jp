@@ -85,7 +85,7 @@ No. The plugin is built for a one-way migration. Items imported from Color Me Sh
 
 = Can it migrate customers, orders, and coupons? =
 
-Not this plugin. Customers, orders, and coupons are migrated by a separate add-on, Cart Bridge JP Pro, which is sold at https://wc.artws.info/ and is not available from WordPress.org. This plugin works on its own for products, categories, groups, and stock.
+Not this plugin. Customers, orders, and coupons are migrated by a separate add-on, Cart Bridge JP Pro, which is sold at https://wc4jp-pro.work/ and is not available from WordPress.org. This plugin works on its own for products, categories, groups, and stock.
 
 = What is the Beta feature? =
 
