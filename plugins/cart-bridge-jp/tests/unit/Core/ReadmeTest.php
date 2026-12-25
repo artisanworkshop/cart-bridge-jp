@@ -49,6 +49,8 @@ final class ReadmeTest extends WP_UnitTestCase {
 
 	private const PRO_ADD_ON_NAME = 'Cart Bridge JP Pro';
 
+	private const PRO_SALES_SITE = 'https://wc4jp-pro.work/';
+
 	/**
 	 * 無料版の機能・API とやり取りするものを書いた `== Description ==` の小見出し。R3-6c1 で顧客・受注・クーポンを Pro へ移した後、
 	 * ここが古いまま残っていた（R3-6d で直した）。Pro に触れる箇所（Description の冒頭の段落・Pro の FAQ・changelog・Upgrade Notice）は対象外。
@@ -260,7 +262,9 @@ final class ReadmeTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( self::PRO_ADD_ON_NAME, $this->section( 'Description' ) );
 
 		if ( version_compare( CBJP_VERSION, '1.0.0', '>=' ) ) {
-			$this->assertMatchesRegularExpression( '#https://[^\s)]+#', $answer, 'Link the Pro add-on before releasing 1.0.0.' );
+			// 形だけでなく実際の販売サイトに固定する（1.0.1 は別のサイトの URL のまま公開された。issue #158）。
+			$this->assertSame( 1, preg_match_all( '#https?://[^\s)]+#', $answer, $urls ), 'Link the Pro add-on before releasing 1.0.0.' );
+			$this->assertSame( [ self::PRO_SALES_SITE ], $urls[0] );
 		}
 	}
 

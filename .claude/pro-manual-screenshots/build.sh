@@ -28,9 +28,12 @@ mkdir -p "$OUT_REL"
 # 前回の出力を消す（自分が作る種類のファイルだけ。このディレクトリには他のものを置かない）。
 find "$OUT_REL" -maxdepth 1 -type f \( -name 'cart-bridge-jp-ja*.mo' -o -name 'cart-bridge-jp-ja*.l10n.php' -o -name 'cart-bridge-jp-ja-*.json' \) -delete
 
+# make-json は PO の写しから作る: WP-CLI 2 は既定で元の PO から JS の文字列を消し（--no-purge で止める）、3 はその引数を受けずに止まる（issue #158）。
+cp "$PO" "$OUT_REL/cart-bridge-jp-ja.po"
+
 # WP-CLI は wp-env の cli コンテナで実行する（ルートは wp-content/cbjp-dev にマウントされている）。
 if i18n_out=$(npx wp-env run cli --env-cwd=wp-content/cbjp-dev -- sh -c \
-	"wp i18n make-mo $PO $OUT_REL && wp i18n make-php $PO $OUT_REL && wp i18n make-json $PO $OUT_REL --no-purge" 2>&1 </dev/null); then :; else
+	"wp i18n make-mo $PO $OUT_REL && wp i18n make-php $PO $OUT_REL && wp i18n make-json $OUT_REL/cart-bridge-jp-ja.po $OUT_REL" 2>&1 </dev/null); then :; else
 	printf '%s\n' "$i18n_out" | tail -n 20 >&2
 	echo "build: compiling the free plugin's Japanese translation failed" >&2
 	exit 1

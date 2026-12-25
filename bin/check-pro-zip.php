@@ -10,6 +10,8 @@
  *    資格情報を含まない、`CBJP_PRO_LICENSE_PRODUCT_ID` の既定値が正の整数、ヘッダーの `Update URI` が https で接続先と同じ host。
  *    ヘッダーの `Update URI` を入れたら版にかかわらず接続先と合わせる。Pro の `LicenseConfigTest` と同じ規則だが、`pro-v*` のタグのリリースは
  *    CI のテストを通らないので、zip を作るこのスクリプトでも止める。
+ * 3. 販売サイトの値: 版 1.0.0 以上では、接続先と製品 ID が実際の販売サイトの値（`CBJP_ZIPCHECK_SALES_*`）と同じ。2 は形しか見ないので、
+ *    1.0.0 は別のサイトの URL と製品 ID のまま公開された（issue #158）。
  *
  * 問題は 1 行ずつ標準出力に出し、あれば 1、引数の誤り・読めないファイル・字句解析できないファイルがあれば 2 で終わる。
  *
@@ -19,6 +21,10 @@
 // phpcs:disable WordPress.WP.AlternativeFunctions,WordPress.Security.EscapeOutput.OutputNotEscaped,WordPress.PHP.YodaConditions -- WordPress を読み込まない CLI の検査スクリプト。
 
 const CBJP_ZIPCHECK_MAIN_FILE = 'cart-bridge-jp-pro.php';
+
+// Pro を売る販売サイトと、その API Manager の製品 ID（issue #158）。販売サイトを移すときだけ、メインファイル・Pro の `LicenseConfigTest` と一緒に変える。
+const CBJP_ZIPCHECK_SALES_URL        = 'https://wc4jp-pro.work/';
+const CBJP_ZIPCHECK_SALES_PRODUCT_ID = '10551';
 
 /**
  * ディレクトリの下の PHP の名前空間の宣言（相対パス => 名前の一覧）。読めない・字句解析できないファイルがあれば例外。
@@ -270,6 +276,36 @@ function cbjp_zipcheck_release_problems( string $source ): array {
 }
 
 /**
+ * 販売サイトの値の問題（接続先・製品 ID が実際の販売サイトのものでない）。版 1.0.0 未満は見ない。`Update URI` の host は
+ * `cbjp_zipcheck_release_problems()` が接続先と合わせる。
+ *
+ * @return array<int,string>
+ */
+function cbjp_zipcheck_sales_site_problems( string $source ): array {
+	$problems = [];
+	$version  = cbjp_zipcheck_header( $source, 'Version' );
+
+	if ( '' !== $version && version_compare( $version, '1.0.0', '<' ) ) {
+		return [];
+	}
+
+	$expected = [
+		'CBJP_PRO_LICENSE_API_URL'    => CBJP_ZIPCHECK_SALES_URL,
+		'CBJP_PRO_LICENSE_PRODUCT_ID' => CBJP_ZIPCHECK_SALES_PRODUCT_ID,
+	];
+
+	foreach ( $expected as $name => $value ) {
+		$actual = cbjp_zipcheck_define( $source, $name );
+
+		if ( $value !== $actual ) {
+			$problems[] = sprintf( '%s must be %s, the value of the sales site (found %s)', $name, $value, $actual ?? 'nothing readable' );
+		}
+	}
+
+	return $problems;
+}
+
+/**
  * ディレクトリ（zip の中身）を確かめる。戻り値は終了コード（0: 問題なし、1: 問題あり、2: 確かめられない）。
  */
 function cbjp_zipcheck_run( string $dir ): int {
@@ -294,7 +330,7 @@ function cbjp_zipcheck_run( string $dir ): int {
 		return 2;
 	}
 
-	$problems = array_merge( cbjp_zipcheck_namespace_problems( $declarations ), cbjp_zipcheck_release_problems( $source ) );
+	$problems = array_merge( cbjp_zipcheck_namespace_problems( $declarations ), cbjp_zipcheck_release_problems( $source ), cbjp_zipcheck_sales_site_problems( $source ) );
 
 	foreach ( $problems as $problem ) {
 		echo $problem, "\n";

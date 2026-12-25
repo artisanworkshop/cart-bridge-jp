@@ -42,7 +42,7 @@ add_filter(
 		$host = strtolower( $host );
 
 		// 販売サイト（ライセンスサーバー・更新の配信）。定数が読めなくても既知の host は止める。
-		$license_hosts = [ 'wc.artws.info' ];
+		$license_hosts = [ 'wc4jp-pro.work' ];
 
 		if ( defined( 'CBJP_PRO_LICENSE_API_URL' ) && is_string( CBJP_PRO_LICENSE_API_URL ) ) {
 			$license_host = wp_parse_url( CBJP_PRO_LICENSE_API_URL, PHP_URL_HOST );

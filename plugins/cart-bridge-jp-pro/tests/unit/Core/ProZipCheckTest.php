@@ -40,7 +40,46 @@ final class ProZipCheckTest extends WP_UnitTestCase {
 
 	public function test_the_current_main_file_passes(): void {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- リポジトリ内の PHP ファイルを読む（JSON ではない）。
-		$this->assertSame( [], cbjp_zipcheck_release_problems( (string) file_get_contents( CBJP_PRO_FILE ) ) );
+		$source = (string) file_get_contents( CBJP_PRO_FILE );
+
+		$this->assertSame( [], cbjp_zipcheck_release_problems( $source ) );
+		$this->assertSame( [], cbjp_zipcheck_sales_site_problems( $source ) );
+	}
+
+	/**
+	 * 形の正しい別のサイトの値を止める（issue #158: 1.0.0 は別のサイトの URL と製品 ID のまま公開された）。zip の検査の本体（`cbjp_zipcheck_run()`）で見る。
+	 */
+	public function test_stops_a_release_that_points_at_another_site(): void {
+		$sales = [
+			'api_url'    => 'https://wc4jp-pro.work/',
+			'product_id' => '10551',
+			'update_uri' => 'https://wc4jp-pro.work/',
+		] + self::CONFIGURED;
+		$code  = "<?php\nnamespace CartBridgeJP\\Pro\\Core;\n";
+
+		$this->assertSame( [], cbjp_zipcheck_sales_site_problems( self::main_source( $sales ) ) );
+		$this->assertSame( 0, $this->run_check( $this->plugin_dir( self::main_source( $sales ), $code ) ) );
+
+		$other_site = [
+			'api_url'    => 'https://store.example.com/',
+			'update_uri' => 'https://store.example.com/',
+		] + $sales;
+		$other_id   = [ 'product_id' => '1000' ] + $sales;
+
+		foreach ( [
+			'CBJP_PRO_LICENSE_API_URL'    => $other_site,
+			'CBJP_PRO_LICENSE_PRODUCT_ID' => $other_id,
+		] as $name => $settings ) {
+			$source   = self::main_source( $settings );
+			$problems = cbjp_zipcheck_sales_site_problems( $source );
+
+			$this->assertSame( [], cbjp_zipcheck_release_problems( $source ), '形の検査は通る' );
+			$this->assertCount( 1, $problems );
+			$this->assertStringContainsString( $name, $problems[0] );
+			$this->assertSame( 1, $this->run_check( $this->plugin_dir( $source, $code ) ) );
+		}
+
+		$this->assertSame( [], cbjp_zipcheck_sales_site_problems( self::main_source( [ 'version' => '0.2.0' ] + $other_site ) ), '1.0.0 未満は見ない' );
 	}
 
 	public function test_reads_the_header_like_wordpress(): void {
