@@ -45,6 +45,7 @@ PHPUnit は tests サイトと同じ DB を使い、起動時に戻すのはコ�
 
 ## 撮り直すときに確かめること
 
+- WP-CLI がメモリ不足（上限 128MB）で止まるときは、tests-cli コンテナの PHP の設定（ini）で撮影の間だけ上限を上げ、終わったら消して 128M に戻ったことを確かめる（PR #159）。
 - 撮影の前後で tests サイトの件数が変わっていないこと（紐づけ・商品・クーポン・顧客・受注・配送ゾーン・`wp-content/languages/plugins/cart-bridge-jp-ja*`・`cbjp_pro_license_*`・`cbjp_token_colorme`）。
 - 画像に実店舗の名前・ドメイン・件数が無いこと。写る名前は `Example Store`・`localhost:10011`・フィクスチャと撮影用の架空のデータだけ。
 - エラーの通知が写っていないこと（capture.sh は既定のエラーの通知で止まる）。

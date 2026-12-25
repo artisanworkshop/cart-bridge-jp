@@ -142,3 +142,6 @@ PR #50 では同種の指摘を Copilot・Codex から計 4 ラウンド受け�
   secrets の無いジョブで作った物を artifact で渡し（v4 は既定でドットで始まるファイルを落とすので `include-hidden-files: true`）、checkout は `persist-credentials: false`。
   (3) Environment の「デプロイできるブランチ・タグ」の制限は、ワークフローを実行した ref に掛かり、入力で選んで checkout したタグには掛からない（タグだけを許すと main からの手動実行が拒否される。R3-4a R2-3）。
   (4) `deploy-wporg.yml` は `.wordpress-org/` の assets をタグの commit から取り、10up の action は SVN に `tags/<版>` が既にあると assets も送らずに終わる。画像を変えたら次の版のタグで送る（手動実行では届かない。PR #148）
+- **リリースの設定（接続先・製品 ID・`Update URI`）は、形や値どうしの一致だけでなく、正しい値そのものと比べる**。形の検査だけだったので、別のサイトの値のまま Pro 1.0.0 を公開した（issue #158）。
+  `release-pro.yml` は PHPUnit を通らないので、テスト（`LicenseConfigTest`）と zip の検査（`bin/check-pro-zip.php` の `cbjp_zipcheck_sales_site_problems()`）の両方に置く。値は docs からの転記で済ませず、販売サイトの公開ページで商品名と ID を確かめてから書く（PR #159）
+- **CI の run を sha で引くとき、`workflow_runs[0]` を CI と決めつけない**。Copilot のレビューも同じ sha の run として並び、それが終わっただけで CI の成功と取り違える。`select(.name == "CI")` で絞るか、PR なら `gh pr checks <PR>` でジョブごとに見る（PR #159）
