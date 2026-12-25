@@ -25,8 +25,8 @@ final class InternalLicenseMuPluginTest extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 
-		if ( ! defined( 'WC_ARTWS_INTERNAL_API_KEY' ) ) {
-			define( 'WC_ARTWS_INTERNAL_API_KEY', self::KEY ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- mu-plugin が読む、サイト側の定数。
+		if ( ! defined( 'WC4JP_PRO_INTERNAL_API_KEY' ) ) {
+			define( 'WC4JP_PRO_INTERNAL_API_KEY', self::KEY ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- mu-plugin が読む、サイト側の定数。
 		}
 
 		// wp-env がルートをマウントする場所（CLAUDE.md「コマンド」）。

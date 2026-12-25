@@ -9,10 +9,12 @@
  *
  * 使い方: このファイルを `wp-content/mu-plugins/` に置き、`wp-config.php` の「編集が必要なのはここまでです」より上に足す:
  *
- *     define( 'WC_ARTWS_INTERNAL_API_KEY', '<wc.artws.info の社内用アカウントのユーザーライセンスキー>' );
+ *     define( 'WC4JP_PRO_INTERNAL_API_KEY', '<wc4jp-pro.work の社内用アカウントのユーザーライセンスキー>' );
  *
  * その後、管理者で管理画面を 1 回開くと有効化される。プラグイン一覧の Cart Bridge JP Pro の行に「Licensed with the internal key (mu-plugin)」と出る。
- * 販売サイトに、製品 41019 を買った社内用アカウントの注文（0 円でよい）が要る。サイトごとに有効化を 1 つ使う。
+ * 販売サイトに、製品 10551 を買った社内用アカウントの注文（0 円でよい）が要る。サイトごとに有効化を 1 つ使う。
+ * 定数は jp4wc-pro の社内ライセンスと共用する（同じ販売サイトの、アカウントに 1 つのキー）。そのアカウントに製品 10551 の注文も要る。
+ * Pro 1.0.1 以上で使う（1.0.0 は接続先と製品 ID が別のサイトのもの。issue #158）。
  *
  * - Pro は WC AM の公式クライアント（wc-am-client.php）ではなく自前の `License\LicenseClient`・`LicenseStore` を使うので、wc-am-internal-license
  *   スキルでは生成できない。ここでは要求を Pro の `LicenseClient` に送らせ（キーは POST の本文。転送しない）、Pro が読む option
@@ -38,7 +40,7 @@ if ( ! class_exists( 'CBJP_Pro_Internal_License', false ) ) {
 	 */
 	final class CBJP_Pro_Internal_License {
 
-		const KEY_CONSTANT = 'WC_ARTWS_INTERNAL_API_KEY';
+		const KEY_CONSTANT = 'WC4JP_PRO_INTERNAL_API_KEY';
 		const PLUGIN_FILE  = 'cart-bridge-jp-pro/cart-bridge-jp-pro.php';
 
 		/** Pro の `LicenseStore` の option と、キーの暗号化の文脈。 */
