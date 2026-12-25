@@ -2,9 +2,9 @@
 Contributors: artisan-workshop-1, shohei.tanaka
 Tags: migration, import, export, woocommerce, japan
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -135,6 +135,10 @@ To delete the plugin's own data as well, turn on “Delete this plugin’s data 
 
 == Changelog ==
 
+= 1.0.2 =
+* Corrected the address of the Cart Bridge JP Pro website in the FAQ. The plugin itself works the same as 1.0.1.
+* Tested up to WordPress 7.2.
+
 = 1.0.1 =
 * First release on WordPress.org. It includes the changes listed under 1.0.0, which was not published.
 * Translations are not bundled with the plugin; WordPress installs them from translate.wordpress.org as language packs. Until a Japanese language pack is available, the plugin's screens are shown in English on Japanese sites.
@@ -150,6 +154,9 @@ To delete the plugin's own data as well, turn on “Delete this plugin’s data 
 * If you used a 0.x version from GitHub: imported product names are now saved as Color Me Shop's storefront shows them. A previously imported product whose name contains tags or character references (such as `<br>` or `&amp;`) may be updated once by the next import, which also replaces changes you made to that product in WooCommerce with the values from Color Me Shop.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+If you are updating from 0.1.0: this plugin no longer migrates customers, orders, or coupons (the Cart Bridge JP Pro add-on does), and data imported with 0.1.0 may have wrong prefectures or tax classes. See the changelog for 1.0.0.
 
 = 1.0.1 =
 If you are updating from 0.1.0: this plugin no longer migrates customers, orders, or coupons (the Cart Bridge JP Pro add-on does), and data imported with 0.1.0 may have wrong prefectures or tax classes. See the changelog for 1.0.0.
